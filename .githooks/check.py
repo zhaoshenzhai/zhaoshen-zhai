@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Check that data.json parses and every local link and asset path resolves.
 
-Run from anywhere: python3 .githooks/check.py [site-root]. The site root
-defaults to this repository. .githooks/pre-push runs it. It lives in a hidden
-directory so the Pages deploy, which skips hidden paths, does not publish it.
+AGENTS.md gives the command. An optional argument names another site root,
+as .githooks/pre-push does; the default is this repository.
 """
 import json
 import re

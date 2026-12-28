@@ -3,39 +3,28 @@
 // font is requested; loading it by name cannot. A failed load typesets anyway.
 var textFontReady = () => document.fonts.load('1em mlmt').catch(() => {}).then(() => document.fonts.ready);
 
-// Loaded synchronously in <head>: MathJax reads this config when its script runs.
+// Loaded synchronously before the MathJax script, which reads this config when it runs.
 window.MathJax = {
     tex: {
         inlineMath: [['$', '$']],
-        packages: {'[+]': ['mathtools']},
-        processEscapes: true,
-        processEnvironments: true
+        packages: {'[+]': ['mathtools']}
     },
-    svg: { fontCache: 'global' },
     loader: {load: ['[tex]/mathtools']},
     startup: {
         pageReady() {
-            return textFontReady().then(() => MathJax.startup.defaultPageReady());
+            return entriesReady.then(textFontReady).then(() => MathJax.startup.defaultPageReady());
         }
     }
 };
 
-var mathJaxScript = document.createElement('script');
-mathJaxScript.src = 'https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js';
-mathJaxScript.async = true;
-document.head.appendChild(mathJaxScript);
+var domReady = new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve));
+var entriesReady = domReady.then(() => fetch('./data.json')).then(response => response.json()).then(data => {
+    insertData('research', data, 'research');
+    insertData('seminar_talks', data, 'talk');
+    insertData('expositions', data, 'exposition');
+});
 
-document.addEventListener('DOMContentLoaded', () => {
-    fetch('./data.json').then(response => response.json()).then(async data => {
-        insertData('research', data, 'research');
-        insertData('seminar_talks', data, 'talk');
-        insertData('expositions', data, 'exposition');
-        await textFontReady();
-        if (window.MathJax.typesetPromise) {
-            window.MathJax.typesetPromise();
-        }
-    });
-
+domReady.then(() => {
     for (const section of document.getElementsByClassName('section_content')) {
         const button = section.querySelector('.section_button');
         section.addEventListener('mouseenter', () => button.classList.add('shown'));
